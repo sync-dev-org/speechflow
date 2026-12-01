@@ -172,7 +172,7 @@ active read and closes a closeable source.
 
 ## Public API
 
-The package root and `speechflow.core` export these names:
+`speechflow` exports these names:
 
 | Name | Purpose |
 | --- | --- |
@@ -264,12 +264,6 @@ preparation raises `EngineStateError`, and use after closing raises
 `EmptyOutputError`. Model operation and resource release failures are translated
 to `InferenceError` with the original exception as their cause; engine errors
 already in the `TTSError` family propagate unchanged.
-
-The core's registered module table is currently empty. Import an engine module
-explicitly from its module root. Python raises `ModuleNotFoundError` for an
-uninstalled explicit import. Only registered package attributes use
-`ModuleNotInstalledError` when their module is missing; unknown attributes raise
-`AttributeError`.
 
 ## Application Responsibilities
 

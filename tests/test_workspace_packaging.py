@@ -252,6 +252,8 @@ def test_gitignore_owns_only_the_root_generated_version_file() -> None:
 
 @pytest.mark.req("SP-SF-047")
 @pytest.mark.req("SP-SF-049")
+@pytest.mark.req("SP-SF-085")
+@pytest.mark.req("SP-SF-093")
 def test_core_wheel_metadata_and_file_inventory(built_wheel: Path) -> None:
     """The pure Python core wheel contains only core files and the core runtime dependency."""
     metadata, files = _wheel_metadata(built_wheel)
@@ -265,27 +267,26 @@ def test_core_wheel_metadata_and_file_inventory(built_wheel: Path) -> None:
     assert built_wheel.name.endswith("-py3-none-any.whl")
 
     package_files = {path for path in files if ".dist-info/" not in path}
-    assert all(path.startswith("speechflow/") for path in package_files)
-    assert "speechflow/__init__.py" in package_files
-    assert "speechflow/py.typed" in package_files
-    assert not any(path.startswith("speechflow/audio/") for path in package_files)
-    assert "speechflow/core/pcm.py" not in package_files
-    assert not any(path.endswith((".so", ".dll", ".dylib", ".pyd")) for path in package_files)
-    assert all(
-        "/" not in path.removeprefix("speechflow/") or path.startswith("speechflow/core/") for path in package_files
-    )
+    assert package_files == {
+        "speechflow/__init__.py",
+        "speechflow/_base.py",
+        "speechflow/_exceptions.py",
+        "speechflow/_sync.py",
+        "speechflow/_version.py",
+        "speechflow/py.typed",
+    }
 
 
 @pytest.mark.req("SP-SF-053")
 @pytest.mark.req("SP-SF-054")
 @pytest.mark.req("SP-SF-059")
 @pytest.mark.req("SP-SF-060")
+@pytest.mark.req("SP-SF-093")
 def test_core_public_and_module_author_surfaces_are_available() -> None:
     """Core consumer and module author imports are available in an isolated process."""
     script = f"""
 import speechflow
-from speechflow import core
-from speechflow.core import (
+from speechflow import (
     AudioData, ConfigurationError, EmptyOutputError, EngineCapabilities, EngineClosedError,
     EngineState, EngineStateError, EnvironmentUnavailableError, HealthSnapshot, InferenceError,
     ModuleNotInstalledError, TTSEngineBase, TTSError, iterate_async, iterate_sync, run_sync,
@@ -293,7 +294,7 @@ from speechflow.core import (
 
 assert set(speechflow.__all__) == {CORE_EXPORTS!r}
 for name in {CORE_EXPORTS - {"__version__"}!r}:
-    assert globals()[name] is getattr(speechflow, name) is getattr(core, name)
+    assert globals()[name] is getattr(speechflow, name)
 for operation in (iterate_sync, run_sync, iterate_async, TTSEngineBase.prepare, TTSEngineBase.health):
     assert callable(operation)
 """

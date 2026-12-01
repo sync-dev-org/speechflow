@@ -32,8 +32,9 @@ def test_error_has_domain_and_standard_exception_families(
 @pytest.mark.req("SP-SF-054")
 @pytest.mark.req("SP-SF-059")
 @pytest.mark.req("SP-SF-060")
-def test_root_and_core_export_the_new_contract() -> None:
-    """package root と core は同じ engine の型、error、同期の関数を公開する。"""
+@pytest.mark.req("SP-SF-093")
+def test_package_root_exports_the_engine_contract() -> None:
+    """package root は engine の型、error、同期の関数を公開する。"""
     expected = {
         "AudioData",
         "TTSEngineBase",
@@ -53,6 +54,5 @@ def test_root_and_core_export_the_new_contract() -> None:
         "iterate_async",
     }
     assert set(speechflow.__all__) == expected | {"__version__"}
-    assert set(speechflow.core.__all__) == expected
     for name in expected:
-        assert getattr(speechflow, name) is getattr(speechflow.core, name)
+        assert getattr(speechflow, name) is not None, name

@@ -1,6 +1,6 @@
 # Error API
 
-These errors are available directly from `speechflow` and from `speechflow.core`.
+These errors are available directly from `speechflow`.
 Catch `TTSError` for engine failures or a subclass for specific recovery.
 
 | Error | Meaning | Parent classes |
@@ -25,13 +25,18 @@ reported during preparation.
 Caller cancellation remains `asyncio.CancelledError`; closing the engine reports
 cancelled operations with `EngineClosedError`. See the [engine lifecycle](engine.md).
 
-The core's registered module table is currently empty. Import an engine module
-explicitly from its module root. Python raises `ModuleNotFoundError` for an
-uninstalled explicit import. Only registered package attributes use
-`ModuleNotInstalledError` when their module is missing; unknown attributes raise
-`AttributeError`.
+::: speechflow.TTSError
 
-::: speechflow.core.exceptions
-    options:
-      members: null
-      filters: ["!^_"]
+::: speechflow.ConfigurationError
+
+::: speechflow.EngineStateError
+
+::: speechflow.EngineClosedError
+
+::: speechflow.InferenceError
+
+::: speechflow.EmptyOutputError
+
+::: speechflow.EnvironmentUnavailableError
+
+::: speechflow.ModuleNotInstalledError

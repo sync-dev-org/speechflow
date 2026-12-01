@@ -273,8 +273,6 @@ def test_removed_engine_operations_and_errors_are_absent() -> None:
         assert not hasattr(TTSEngineBase, name), name
     for name in ("AudioProcessingError", "StreamingError", "EngineNotFoundError"):
         assert not hasattr(speechflow, name), name
-        assert not hasattr(speechflow.core, name), name
-        assert not hasattr(speechflow.core.exceptions, name), name
 
 
 @pytest.mark.req("SP-SF-053")
@@ -670,7 +668,7 @@ def test_prepared_unclosed_engine_does_not_prevent_interpreter_exit() -> None:
     script = """
 import asyncio
 from speechflow import AudioData, EngineCapabilities, TTSEngineBase
-from speechflow.core.sync import run_sync
+from speechflow import run_sync
 class Engine(TTSEngineBase):
     capabilities = EngineCapabilities(frozenset(), False, False, False, False, None)
     async def _prepare(self):

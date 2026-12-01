@@ -1,6 +1,6 @@
 # Engines and health API
 
-These names are available directly from `speechflow` and from `speechflow.core`.
+These names are available directly from `speechflow`.
 The core owns preparation, operation ordering, cancellation, closure, and common
 health. Engine modules implement model loading, synthesis, and resource release.
 Use one engine instance on one event loop throughout its lifetime.
@@ -32,7 +32,7 @@ resources. Native hooks wait for underlying work to stop before finishing
 cancellation cleanup. Each engine module is responsible for producing audio
 that meets the [AudioData contract](audio.md).
 
-::: speechflow.core.base.TTSEngineBase
+::: speechflow.TTSEngineBase
     options:
       members: [capabilities, prepare, get, stream, aclose, health, _prepare, _synthesize, _release]
       filters: ["!^__"]
@@ -50,7 +50,7 @@ A module with `voice_listing=True` provides a synchronous `list_voices()` return
 `voice_listing=False` does not provide this operation. The core base class does
 not define it.
 
-::: speechflow.core.base.EngineCapabilities
+::: speechflow.EngineCapabilities
 
 ## Health
 
@@ -60,6 +60,6 @@ model work. `HealthSnapshot` carries `state` (`EngineState.UNPREPARED`,
 `last_progress_monotonic_s`. The state values are `"unprepared"`, `"ready"`, and
 `"closed"`. These reads remain available after closing.
 
-::: speechflow.core.base.EngineState
+::: speechflow.EngineState
 
-::: speechflow.core.base.HealthSnapshot
+::: speechflow.HealthSnapshot

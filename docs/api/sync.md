@@ -1,6 +1,6 @@
 # Synchronous helper API
 
-These helpers are available directly from `speechflow` and from `speechflow.core`.
+These helpers are available directly from `speechflow`.
 Engines expose asynchronous operations. Synchronous callers use `run_sync()` to
 prepare an engine, collect audio, and close the engine, and `iterate_sync()` to
 consume its audio stream. See the [guide's synchronous example](../index.md#calling-from-synchronous-code).
@@ -36,6 +36,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-::: speechflow.core.sync
-    options:
-      members: [run_sync, iterate_sync, iterate_async]
+::: speechflow.run_sync
+
+::: speechflow.iterate_sync
+
+::: speechflow.iterate_async

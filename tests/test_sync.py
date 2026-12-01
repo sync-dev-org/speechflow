@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 
 import speechflow
-from speechflow.core.sync import iterate_sync, run_sync
+from speechflow import iterate_sync, run_sync
 
 
 @pytest.mark.req("SP-SF-054")
@@ -173,7 +173,7 @@ import asyncio
 import os
 import signal
 import threading
-from speechflow.core.sync import run_sync, iterate_sync
+from speechflow import run_sync, iterate_sync
 cleaned = threading.Event()
 async def pending():
     try:
@@ -215,7 +215,7 @@ import asyncio
 import signal
 import sys
 import threading
-from speechflow.core.sync import run_sync, iterate_sync
+from speechflow import run_sync, iterate_sync
 
 main_thread = threading.get_ident()
 cleaned = threading.Event()
@@ -322,7 +322,7 @@ async def test_iterate_async_reads_and_closes_sync_source_in_other_threads() -> 
             threads.append(threading.get_ident())
             closed.set()
 
-    assert [item async for item in speechflow.core.sync.iterate_async(source())] == [1, 2]
+    assert [item async for item in speechflow.iterate_async(source())] == [1, 2]
     assert closed.is_set()
     assert all(thread != caller for thread in threads)
 
@@ -346,7 +346,7 @@ async def test_iterate_async_cancellation_waits_for_in_progress_read_then_closes
         def close(self) -> None:
             closed.set()
 
-    stream = speechflow.core.sync.iterate_async(Source())
+    stream = speechflow.iterate_async(Source())
     task = asyncio.ensure_future(anext(stream))
     assert await asyncio.to_thread(started.wait, 5)
     task.cancel()
@@ -376,7 +376,7 @@ async def test_iterate_async_early_close_and_failure_close_the_source() -> None:
             finally:
                 closed.set()
 
-        stream = speechflow.core.sync.iterate_async(source())
+        stream = speechflow.iterate_async(source())
         if fails:
             with pytest.raises(OSError, match="read failure"):
                 await anext(stream)
@@ -405,7 +405,7 @@ async def test_iterate_async_cancellation_during_iterator_creation_closes_create
         def close(self) -> None:
             closed.set()
 
-    stream = speechflow.core.sync.iterate_async(Source())
+    stream = speechflow.iterate_async(Source())
     task = asyncio.ensure_future(anext(stream))
     assert await asyncio.to_thread(started.wait, 5)
     task.cancel()

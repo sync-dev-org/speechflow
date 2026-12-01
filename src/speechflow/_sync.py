@@ -11,7 +11,7 @@ from collections.abc import AsyncGenerator, AsyncIterator, Callable, Coroutine, 
 from concurrent.futures import Future
 from typing import Any, cast
 
-from .exceptions import EngineStateError
+from ._exceptions import EngineStateError
 
 _SIGNAL_CHECK_INTERVAL = 0.1
 

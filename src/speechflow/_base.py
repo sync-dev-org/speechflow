@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from .exceptions import (
+from ._exceptions import (
     ConfigurationError,
     EmptyOutputError,
     EngineClosedError,
@@ -22,7 +22,7 @@ from .exceptions import (
     InferenceError,
     TTSError,
 )
-from .sync import _wait_finished
+from ._sync import _wait_finished
 
 
 @dataclass

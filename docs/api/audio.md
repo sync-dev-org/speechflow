@@ -1,6 +1,6 @@
 # Audio data API
 
-`AudioData` is available directly from `speechflow` and from `speechflow.core`.
+`AudioData` is available directly from `speechflow`.
 It holds PCM samples and metadata for complete responses and streaming chunks.
 Engine authors return finite float32 samples normalized to `[-1, 1]`, normally
 mono, with an explicit `sample_rate` in Hz.
@@ -15,4 +15,4 @@ still carries its actual sample rate.
 at construction time. The engine module is responsible for producing output that
 meets these requirements. See the [guide's example](../index.md#audiodata).
 
-::: speechflow.core.base.AudioData
+::: speechflow.AudioData

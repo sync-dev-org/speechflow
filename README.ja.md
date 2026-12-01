@@ -169,7 +169,7 @@ event loop を塞ぎません。早期終了と取り消しは、実行中の読
 
 ## Public API
 
-package root と `speechflow.core` は次の名前を公開します。
+`speechflow` は次の名前を公開します。
 
 | Name | 用途 |
 | --- | --- |
@@ -257,11 +257,6 @@ asyncio.run(handle_errors())
 stream は `EmptyOutputError` を送出します。model の操作と資源の解放の失敗は、元の例外を
 原因として持つ `InferenceError` へ変換されます。既に `TTSError` の体系にある engine の
 error はそのまま送出されます。
-
-core の登録済み module 表は現在空です。engine module は、その module root から明示的に
-import します。未導入の module の明示的な import では、Python が `ModuleNotFoundError` を
-送出します。package の登録済みの属性だけが、module の欠損時に `ModuleNotInstalledError` を
-使います。未知の属性は `AttributeError` を送出します。
 
 ## Application の責務
 
