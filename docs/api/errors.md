@@ -12,7 +12,6 @@ Catch `TTSError` for engine failures or a subclass for specific recovery.
 | `InferenceError` | Model operation or resource release failure | `TTSError`, `RuntimeError` |
 | `EmptyOutputError` | Nonempty text produced no audio samples | `InferenceError` |
 | `EnvironmentUnavailableError` | Preparation cannot run in the available environment | `TTSError`, `RuntimeError` |
-| `ModuleNotInstalledError` | A registered engine module is not installed | `TTSError`, `ImportError` |
 
 Invalid or whitespace-only text raises `ConfigurationError`. Synthesis before
 preparation raises `EngineStateError`, and use after closing raises
@@ -38,5 +37,3 @@ cancelled operations with `EngineClosedError`. See the [engine lifecycle](engine
 ::: speechflow.EmptyOutputError
 
 ::: speechflow.EnvironmentUnavailableError
-
-::: speechflow.ModuleNotInstalledError

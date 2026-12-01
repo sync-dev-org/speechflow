@@ -187,7 +187,6 @@ active read and closes a closeable source.
 | `InferenceError` | Model operation or resource release failure |
 | `EmptyOutputError` | Nonempty text produced no audio samples |
 | `EnvironmentUnavailableError` | Preparation cannot run in the available environment |
-| `ModuleNotInstalledError` | A registered engine module is not installed |
 
 `speechflow.__version__` reports the core distribution version. Engine classes are
 exported from their module roots. Their `get(text, model=None, voice=None)` and

@@ -14,7 +14,6 @@ from ._exceptions import (
     EngineStateError,
     EnvironmentUnavailableError,
     InferenceError,
-    ModuleNotInstalledError,
     TTSError,
 )
 from ._sync import iterate_async, iterate_sync, run_sync
@@ -35,7 +34,6 @@ __all__ = [
     "EnvironmentUnavailableError",
     "HealthSnapshot",
     "InferenceError",
-    "ModuleNotInstalledError",
     "TTSEngineBase",
     "TTSError",
     "__version__",

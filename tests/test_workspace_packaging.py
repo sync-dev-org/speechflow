@@ -30,7 +30,6 @@ CORE_EXPORTS = {
     "InferenceError",
     "EmptyOutputError",
     "EnvironmentUnavailableError",
-    "ModuleNotInstalledError",
     "run_sync",
     "iterate_sync",
     "iterate_async",
@@ -289,7 +288,7 @@ import speechflow
 from speechflow import (
     AudioData, ConfigurationError, EmptyOutputError, EngineCapabilities, EngineClosedError,
     EngineState, EngineStateError, EnvironmentUnavailableError, HealthSnapshot, InferenceError,
-    ModuleNotInstalledError, TTSEngineBase, TTSError, iterate_async, iterate_sync, run_sync,
+    TTSEngineBase, TTSError, iterate_async, iterate_sync, run_sync,
 )
 
 assert set(speechflow.__all__) == {CORE_EXPORTS!r}

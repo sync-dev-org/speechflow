@@ -186,7 +186,6 @@ event loop を塞ぎません。早期終了と取り消しは、実行中の読
 | `InferenceError` | model の操作や資源の解放の失敗 |
 | `EmptyOutputError` | 空でない text から音声 sample が得られなかった場合 |
 | `EnvironmentUnavailableError` | 現在の環境では用意を実行できない場合 |
-| `ModuleNotInstalledError` | 登録済み engine module が未導入の場合 |
 
 `speechflow.__version__` は core distribution の version を返します。engine class は各
 module root が公開します。`get(text, model=None, voice=None)` と

@@ -15,7 +15,6 @@ import speechflow
         ("InferenceError", RuntimeError, "TTSError"),
         ("EmptyOutputError", RuntimeError, "InferenceError"),
         ("EnvironmentUnavailableError", RuntimeError, "TTSError"),
-        ("ModuleNotInstalledError", ImportError, "TTSError"),
     ],
 )
 def test_error_has_domain_and_standard_exception_families(
@@ -26,6 +25,15 @@ def test_error_has_domain_and_standard_exception_families(
     assert isinstance(failure, standard)
     assert isinstance(failure, getattr(speechflow, domain_parent))
     assert isinstance(failure, speechflow.TTSError)
+
+
+@pytest.mark.req("SP-SF-060")
+def test_core_does_not_export_an_engine_module_installation_error() -> None:
+    """Core does not define an installation error for separately imported engine modules."""
+    name = "Module" + "NotInstalledError"
+    with pytest.raises(AttributeError):
+        getattr(speechflow, name)
+    assert name not in speechflow.__all__
 
 
 @pytest.mark.req("SP-SF-053")
@@ -48,7 +56,6 @@ def test_package_root_exports_the_engine_contract() -> None:
         "InferenceError",
         "EmptyOutputError",
         "EnvironmentUnavailableError",
-        "ModuleNotInstalledError",
         "run_sync",
         "iterate_sync",
         "iterate_async",

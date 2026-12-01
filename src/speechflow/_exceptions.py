@@ -27,7 +27,3 @@ class EmptyOutputError(InferenceError):
 
 class EnvironmentUnavailableError(TTSError, RuntimeError):
     """Preparation cannot proceed in the available native environment."""
-
-
-class ModuleNotInstalledError(TTSError, ImportError):
-    """A registered engine module is not installed."""
