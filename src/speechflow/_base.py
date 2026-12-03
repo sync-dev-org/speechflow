@@ -320,16 +320,21 @@ class TTSEngineBase(ABC):
         self._last_progress = time.monotonic()
 
     async def aclose(self) -> None:
-        """Cancel pending model work, wait for its real end, and release once."""
-        if self._close_task is None:
+        """Cancel pending model work, wait for its real end, and release resources.
+
+        Failed release is reported and retried by the next close. After
+        successful release, closing again has no effect.
+        """
+        if self._close_task is None or (self._close_task.done() and self._prepared):
             self._closed = True
             self._close_task = asyncio.create_task(self._finish_close())
         elif self._close_task.done():
             return
+        close_task = self._close_task
         try:
-            await asyncio.shield(self._close_task)
+            await asyncio.shield(close_task)
         except asyncio.CancelledError:
-            await _wait_finished(self._close_task)
+            await _wait_finished(close_task)
             raise
 
     async def _finish_close(self) -> None:
@@ -341,12 +346,11 @@ class TTSEngineBase(ABC):
         try:
             if self._prepared:
                 await self._release()
+                self._prepared = False
         except TTSError:
             raise
         except Exception as exc:
             raise InferenceError(f"{type(self).__name__} resource release failed: {exc}") from exc
-        finally:
-            self._prepared = False
 
     async def __aenter__(self) -> TTSEngineBase:
         await self.prepare()

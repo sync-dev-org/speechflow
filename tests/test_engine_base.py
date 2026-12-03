@@ -616,18 +616,86 @@ async def test_overlapping_and_repeated_close_release_only_once() -> None:
 
 
 @pytest.mark.req("SP-SF-056")
-async def test_close_failure_keeps_cause_and_does_not_release_again() -> None:
-    """資源返却の失敗は原因を知らせて閉じた状態になり、二度目の終了では返却を繰り返さない。"""
+@pytest.mark.parametrize("failure", [OSError("release failed"), speechflow.InferenceError("release failed")])
+async def test_close_reports_release_failure_and_retries_until_resources_are_returned(failure: Exception) -> None:
+    """aclose() は資源返却の失敗を error で知らせ、次は返却をやり直し、返却後は何もせず正常に戻る。"""
     engine = SampleTTSEngine()
     await engine.prepare()
-    native = OSError("resource release failed")
-    engine.release_failure = native
-    with pytest.raises(error("InferenceError")) as caught:
-        await engine.aclose()
-    assert caught.value.__cause__ is native
+    engine.release_failure = failure
+    for attempt in range(1, 3):
+        with pytest.raises(error("InferenceError")) as caught:
+            await engine.aclose()
+        if isinstance(failure, speechflow.TTSError):
+            assert caught.value is failure
+        else:
+            assert caught.value.__cause__ is failure
+        assert engine.calls.count("release") == attempt
+        assert "released" not in engine.calls
+        assert engine.health().state == "closed"
+        for operation in (engine.prepare(), engine.get("text"), anext(engine.stream("text")), engine.__aenter__()):
+            with pytest.raises(error("EngineClosedError")):
+                await operation
+    engine.release_failure = None
+    await engine.aclose()
+    assert engine.calls.count("release") == 3
+    assert engine.calls.count("released") == 1
     assert engine.health().state == "closed"
     await engine.aclose()
-    assert engine.calls.count("release") == 1
+    assert engine.calls.count("release") == 3
+
+
+@pytest.mark.req("SP-SF-056")
+@pytest.mark.parametrize("cancel_retry", [False, True])
+async def test_overlapping_close_calls_share_failure_and_wait_for_release_retry(cancel_retry: bool) -> None:
+    """同時の aclose() は返却の失敗を共有し、次の返却も共有して、呼び出しの取り消し後も返却の終了を待つ。"""
+    engine = SampleTTSEngine()
+    await engine.prepare()
+    failure = OSError("release failed")
+    engine.release_failure = failure
+    engine.release_gate.clear()
+    first = asyncio.create_task(engine.aclose())
+    await engine.release_started.wait()
+    second = await submitted(engine.aclose())
+    try:
+        assert not first.done()
+        assert not second.done()
+        assert engine.calls.count("release") == 1
+    finally:
+        engine.release_gate.set()
+        failures = await asyncio.gather(first, second, return_exceptions=True)
+    for result in failures:
+        assert isinstance(result, speechflow.InferenceError)
+        assert result.__cause__ is failure
+
+    engine.release_failure = None
+    engine.release_started.clear()
+    engine.release_gate.clear()
+    retry = await submitted(engine.aclose())
+    concurrent = await submitted(engine.aclose())
+    try:
+        assert engine.release_started.is_set()
+        assert engine.calls.count("release") == 2
+        assert not retry.done()
+        assert not concurrent.done()
+        if cancel_retry:
+            retry.cancel()
+            await checkpoint()
+            retry.cancel()
+            await checkpoint()
+            assert not retry.done()
+            assert not concurrent.done()
+            assert "released" not in engine.calls
+    finally:
+        engine.release_gate.set()
+        results = await asyncio.gather(retry, concurrent, return_exceptions=True)
+    if cancel_retry:
+        assert isinstance(results[0], asyncio.CancelledError)
+    else:
+        assert results[0] is None
+    assert results[1] is None
+    assert engine.calls.count("released") == 1
+    await engine.aclose()
+    assert engine.calls.count("release") == 2
 
 
 @pytest.mark.req("SP-SF-056")

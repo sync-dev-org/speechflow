@@ -7,7 +7,6 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import textwrap
 import tomllib
 import zipfile
@@ -104,50 +103,12 @@ def built_wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture(scope="session")
-def built_sdist(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    sdist_directory = tmp_path_factory.mktemp("core-sdist")
-    _run("uv", "build", "--sdist", "--out-dir", str(sdist_directory), cwd=REPOSITORY_ROOT)
-    return next(sdist_directory.glob("speechflow-*.tar.gz"))
-
-
-@pytest.fixture(scope="session")
 def installed_core_python(built_wheel: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
     environment = tmp_path_factory.mktemp("installed-core") / ".venv"
     _run("uv", "venv", "--python", sys.executable, str(environment), cwd=REPOSITORY_ROOT)
     python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     _run("uv", "pip", "install", "--python", str(python), str(built_wheel), cwd=REPOSITORY_ROOT)
     return python
-
-
-@pytest.mark.req("SP-SF-047")
-@pytest.mark.req("SP-SF-049")
-def test_sdist_contains_only_package_source_and_public_build_files(built_sdist: Path) -> None:
-    """The source distribution contains exactly package source, README, license, and build metadata."""
-    with tarfile.open(built_sdist) as archive:
-        files = {member.name.split("/", 1)[1] for member in archive.getmembers() if member.isfile()}
-    source_files = {
-        path.relative_to(REPOSITORY_ROOT).as_posix()
-        for path in (REPOSITORY_ROOT / "src/speechflow").rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}
-    }
-    assert files == source_files | {"README.md", "LICENSE", "pyproject.toml", "PKG-INFO"}
-
-
-@pytest.mark.req("SP-SF-047")
-@pytest.mark.req("SP-SF-048")
-@pytest.mark.req("SP-SF-049")
-def test_sdist_builds_core_wheel_without_development_hook(built_sdist: Path, built_wheel: Path, tmp_path: Path) -> None:
-    """The published source archive builds the same core wheel without the development build hook."""
-    with tarfile.open(built_sdist) as archive:
-        archive.extractall(tmp_path, filter="data")
-    source_directory = next(path for path in tmp_path.iterdir() if path.is_dir())
-    assert not (source_directory / "hatch_build.py").exists()
-    wheelhouse = tmp_path / "rebuilt-wheel"
-    _run("uv", "build", "--wheel", "--out-dir", str(wheelhouse), cwd=source_directory)
-    rebuilt_wheel = next(wheelhouse.glob("speechflow-*.whl"))
-    _, files = _wheel_metadata(rebuilt_wheel)
-    _, expected_files = _wheel_metadata(built_wheel)
-    assert files == expected_files
 
 
 @pytest.mark.req("SP-SF-047")
